@@ -5,6 +5,7 @@ from typing import Annotated
 import asyncpg
 from fastapi import Depends, Request
 
+from app.clients.embedding import SupportsEmbedding
 from app.config import Settings, get_settings
 from app.errors import UnauthorizedError
 
@@ -45,6 +46,10 @@ def get_pool(request: Request) -> asyncpg.Pool:
     return request.app.state.pool
 
 
+def get_embedding_client(request: Request) -> SupportsEmbedding:
+    return request.app.state.embedding_client
+
+
 async def get_request_context(
     request: Request,
     pool: Annotated[asyncpg.Pool, Depends(get_pool)],
@@ -66,3 +71,5 @@ async def get_request_context(
 
 CurrentContext = Annotated[RequestContext, Depends(get_request_context)]
 PoolDep = Annotated[asyncpg.Pool, Depends(get_pool)]
+EmbeddingClientDep = Annotated[SupportsEmbedding, Depends(get_embedding_client)]
+SettingsDep = Annotated[Settings, Depends(get_settings)]
